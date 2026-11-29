@@ -6,4 +6,3 @@ __pycache__/
 labeled_proposals.pt
 # trained models (python main.py)
 *.pth
-results/
