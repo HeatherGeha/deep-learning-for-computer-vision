@@ -20,7 +20,7 @@ assigning a label (i.e., class or background label) to each proposal.
 **Chosen proposals (Heather):** SS quality mode, K = 5000 per image. Train recall@0.5 = 92.9%.
 
 **Labelling:** IoU ≥ 0.5 → pothole (1), IoU < 0.3 → background (0), 0.3–0.5 dropped, plus the GT boxes as extra positives.
-Train has 50,911 pothole and 1,246,328 background proposals (**24.5:1**); val has 6,320 and 128,029 (20:1).
+Train has 50,879 pothole and 1,246,421 background proposals (**24.5:1**); val has 6,324 and 128,014 (20:1).
 Part 2 needs to handle this imbalance.
 `labeled_proposals.pt` format: `{image_id: {'boxes': [N,4] xyxy, 'labels': [N], 'ious': [N], 'split'}}` (train/val only).
 
@@ -32,6 +32,27 @@ imbalance issue of the background proposals
 - Finetune the network on the training set
 - Evaluate the classification accuracy of the network on the validation set.
 Note that this is different from the evaluation of the object detection tas
+
+## Part 2 status: done (results pending the HPC run)
+| Task | Who | File |
+|---|---|---|
+| 1. CNN for N+1 = 2 classes | Christian | `cnn.py` (from scratch, baseline) |
+| 2. Dataloader + class imbalance | Christian | `dataloader.py`: crops proposals with `roi_align` (128×128); train batches are 25% pothole / 75% background |
+| 3. Fine-tune | Alden | `resnet.py`: ImageNet-pretrained ResNet-18, new 2-class layer, backbone LR 1e-4 / head LR 1e-3, 20 epochs |
+| 4. Validation classification accuracy | Alden | `evaluator.py`, `main.py`: accuracy, balanced accuracy, pothole/background accuracy, precision, F1, confusion matrix |
+
+Training uses the Part 1 labelling rule (`label_proposals.py`), applied in `main.py`. Validation is scored on the first
+500 real proposals per image, without GT boxes added, so it reflects what the classifier sees in Part 3.
+
+**Run** (HPC, from `project_4`):
+```
+bsub < jobscript.sh                        # ResNet-18 (default)
+MODEL=cnn bsub -env "all" < jobscript.sh   # Christian's CNN
+```
+Saves `{model}_classifier.pth` (best epoch by val balanced accuracy, not in git; Part 3 loads this) and `results/{model}_seed42.json`.
+
+Why not plain accuracy: about 95% of validation proposals are background, so "always background" already scores ~95%.
+Report balanced accuracy and pothole accuracy. This is per-proposal classification, not detection; detection is scored with AP in Part 3.
 
 # PART 3
 - Apply the CNN that you trained on the test images
