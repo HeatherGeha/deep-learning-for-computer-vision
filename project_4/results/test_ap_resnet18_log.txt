@@ -1,0 +1,87 @@
+Running Part 3 test evaluation on device: cuda
+Loaded weights from: resnet18_classifier.pth
+
+--- Part 3: Test Set Object Detection Results ---
+Test images evaluated  : 67
+Total GT potholes      : 179
+Proposal recall@0.50 : 92.74% (166/179)
+
+--- NMS x Score Threshold Sweep ---
+   NMS |  Score |   Dets |   TP |     FP |   FN |    Prec |     Rec |      AP
+------------------------------------------------------------------------------
+  0.05 |   0.30 |    418 |   95 |    323 |   84 |  22.73% |  53.07% |  0.3881
+  0.05 |   0.50 |    290 |   87 |    203 |   92 |  30.00% |  48.60% |  0.3881
+  0.05 |   0.70 |    205 |   83 |    122 |   96 |  40.49% |  46.37% |  0.3881
+  0.05 |   0.75 |    179 |   82 |     97 |   97 |  45.81% |  45.81% |  0.3881
+  0.05 |   0.80 |    161 |   79 |     82 |  100 |  49.07% |  44.13% |  0.3881
+  0.05 |   0.85 |    140 |   73 |     67 |  106 |  52.14% |  40.78% |  0.3881
+  0.05 |   0.90 |    119 |   68 |     51 |  111 |  57.14% |  37.99% |  0.3881
+  0.10 |   0.30 |    500 |   99 |    401 |   80 |  19.80% |  55.31% |  0.3758
+  0.10 |   0.50 |    345 |   88 |    257 |   91 |  25.51% |  49.16% |  0.3758
+  0.10 |   0.70 |    233 |   84 |    149 |   95 |  36.05% |  46.93% |  0.3758
+  0.10 |   0.75 |    209 |   82 |    127 |   97 |  39.23% |  45.81% |  0.3758
+  0.10 |   0.80 |    187 |   79 |    108 |  100 |  42.25% |  44.13% |  0.3758
+  0.10 |   0.85 |    158 |   73 |     85 |  106 |  46.20% |  40.78% |  0.3758
+  0.10 |   0.90 |    132 |   68 |     64 |  111 |  51.52% |  37.99% |  0.3758
+  0.15 |   0.30 |    561 |  100 |    461 |   79 |  17.83% |  55.87% |  0.3627
+  0.15 |   0.50 |    392 |   90 |    302 |   89 |  22.96% |  50.28% |  0.3627
+  0.15 |   0.70 |    273 |   85 |    188 |   94 |  31.14% |  47.49% |  0.3627
+  0.15 |   0.75 |    240 |   83 |    157 |   96 |  34.58% |  46.37% |  0.3627
+  0.15 |   0.80 |    213 |   80 |    133 |   99 |  37.56% |  44.69% |  0.3627
+  0.15 |   0.85 |    180 |   74 |    106 |  105 |  41.11% |  41.34% |  0.3627
+  0.15 |   0.90 |    151 |   69 |     82 |  110 |  45.70% |  38.55% |  0.3627
+  0.20 |   0.30 |    647 |  102 |    545 |   77 |  15.77% |  56.98% |  0.3481
+  0.20 |   0.50 |    444 |   92 |    352 |   87 |  20.72% |  51.40% |  0.3481
+  0.20 |   0.70 |    304 |   86 |    218 |   93 |  28.29% |  48.04% |  0.3481
+  0.20 |   0.75 |    270 |   84 |    186 |   95 |  31.11% |  46.93% |  0.3481
+  0.20 |   0.80 |    239 |   80 |    159 |   99 |  33.47% |  44.69% |  0.3481
+  0.20 |   0.85 |    201 |   74 |    127 |  105 |  36.82% |  41.34% |  0.3481
+  0.20 |   0.90 |    164 |   69 |     95 |  110 |  42.07% |  38.55% |  0.3481
+
+Best by AP           : NMS=0.05, score=0.30 -> AP=0.3881, Prec=22.73%, Rec=53.07%, TP/FP/FN=95/323/84
+Best in [0.70, 0.90] : NMS=0.05, score=0.90 -> AP=0.3881, Prec=57.14%, Rec=37.99%, TP/FP/FN=68/51/111
+Saved visual examples  : figures/test_detections/potholes351_sweep.png, figures/test_detections/potholes356_sweep.png
+Saved detection metrics to results/test_ap_resnet18.json
+
+------------------------------------------------------------
+Sender: LSF System <lsfadmin@hpc.dtu.dk>
+Subject: Job 30587657: <NONAME> in cluster <dcc> Done
+
+Job <NONAME> was submitted from host <hpclogin1> by user <s261600> in cluster <dcc> at Fri Dec  4 22:19:54 2026
+Job was executed on host(s) <4*n-62-18-13>, in queue <c02516>, as user <s261600> in cluster <dcc> at Fri Dec  4 22:19:56 2026
+</zhome/e1/b/231174> was used as the home directory.
+</zhome/e1/b/231174/deep-learning-for-computer-vision/project_4> was used as the working directory.
+Started at Fri Dec  4 22:19:56 2026
+Terminated at Fri Dec  4 22:24:52 2026
+Results reported at Fri Dec  4 22:24:52 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+module load python3/3.11.9; source ~/venv_02516/bin/activate; python eval_test.py
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   65.30 sec.
+    Max Memory :                                 1116 MB
+    Average Memory :                             676.50 MB
+    Total Requested Memory :                     40960.00 MB
+    Delta Memory :                               39844.00 MB
+    Max Swap :                                   -
+    Max Processes :                              3
+    Max Threads :                                7
+    Run time :                                   296 sec.
+    Turnaround time :                            298 sec.
+
+The output (if any) is above this job summary.
+
+
+
+PS:
+
+Read file <eval_30587657.err> for stderr output of this job.
+
