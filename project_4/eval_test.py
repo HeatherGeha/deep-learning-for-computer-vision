@@ -383,14 +383,21 @@ def run_test_evaluation(args):
                 "gt_boxes": gt_boxes,
             })
 
-    nms_list = DEFAULT_NMS_SWEEP
-    score_list = DEFAULT_SCORE_SWEEP
+    nms_list = getattr(args, "nms_thresh_sweep", None) or DEFAULT_NMS_SWEEP
+    score_list = getattr(args, "score_thresh_sweep", None) or DEFAULT_SCORE_SWEEP
 
     sweep_results = []
     for nms_t in nms_list:
+        # AP summarises the whole precision-recall curve, so it is computed on ALL detections
+        # that survive NMS (score >= 0). Filtering by score first would cut the curve short and
+        # lower AP artificially. The score thresholds below give operating points
+        # (TP/FP/FN, precision, recall) on that same curve.
+        all_recs = apply_nms_and_score_filter(raw_records, nms_t, 0.0, device)
+        ap_nms = compute_metrics_from_records(all_recs, iou_thresh=args.iou_thresh)["ap"]
         for score_t in score_list:
             recs = apply_nms_and_score_filter(raw_records, nms_t, score_t, device)
             metrics = compute_metrics_from_records(recs, iou_thresh=args.iou_thresh)
+            metrics["ap"] = ap_nms
             sweep_results.append({
                 "nms_iou_thresh": nms_t,
                 "score_thresh": score_t,
