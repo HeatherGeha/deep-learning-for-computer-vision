@@ -15,10 +15,18 @@ from label_proposals import LabelImage
 import cnn
 import resnet
 
+from types import SimpleNamespace
+from eval_test import run_test_evaluation
+
+class _EvalTestRunner:
+    def GetNetworkOptimizerCriterionAndScheduler(self, device, num_epochs):
+        return self, None, None, None
+
 # Each model file provides GetNetworkOptimizerCriterionAndScheduler(device, num_epochs)
 MODELS = {
     'cnn': cnn,          # small CNN trained from scratch (baseline)
     'resnet18': resnet,  # ImageNet-pretrained ResNet-18, fine-tuned (Part 2, task 3)
+    'eval_test': _EvalTestRunner(),  # Part 3 test evaluation entry
 }
 
 
@@ -73,8 +81,43 @@ def main():
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--max_proposals', type=int, default=500)  # proposals per image in each batch
     parser.add_argument('--num_workers', type=int, default=4)
+    parser.add_argument('--task', choices=['train', 'eval_test'], default='train')
+    parser.add_argument('--weights', type=str, default=None)
+    parser.add_argument('--proposals_cache', type=str, default='ss_quality_original.pt')
+    parser.add_argument('--max_test_proposals', type=int, default=5000)
+    parser.add_argument('--nms_iou_thresh', type=float, default=0.5)
+    parser.add_argument('--nms_thresh_sweep', type=float, nargs='+', default=None)
+    parser.add_argument('--score_thresh', type=float, default=0.5)
+    parser.add_argument('--score_thresh_sweep', type=float, nargs='+', default=None)
+    parser.add_argument('--iou_thresh', type=float, default=0.5)
+    parser.add_argument('--vis_samples', type=int, default=2)
+    parser.add_argument('--vis_dir', type=str, default='figures/test_detections')
+    parser.add_argument('--test_output', type=str, default=None)
     args = parser.parse_args()
     set_seed(args.seed)
+    if args.model == 'eval_test' or args.task == 'eval_test':
+        target_model = 'resnet18' if args.model == 'eval_test' else args.model
+        weights_path = args.weights or f'{target_model}_classifier.pth'
+        test_output_path = args.test_output or f'results/test_ap_{target_model}.json'
+        eval_args = SimpleNamespace(
+            proposals=args.proposals_cache,
+            weights=weights_path,
+            model=target_model,
+            size=tuple(args.size) if args.size else None,
+            max_proposals=args.max_test_proposals,
+            batch_size=256,
+            nms_iou_thresh=args.nms_iou_thresh,
+            nms_thresh_sweep=args.nms_thresh_sweep or [0.2, 0.3, 0.5],
+            score_thresh=args.score_thresh,
+            score_thresh_sweep=args.score_thresh_sweep or [0.3, 0.5, 0.7, 0.85, 0.95],
+            iou_thresh=args.iou_thresh,
+            vis_samples=args.vis_samples,
+            vis_dir=args.vis_dir,
+            limit=None,
+            output=test_output_path,
+        )
+        run_test_evaluation(eval_args)
+        return
 
     #info for generating output file name
     size_name = 'original' if args.size is None else f'{args.size[0]}x{args.size[1]}'
